@@ -1,0 +1,224 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(PodcastPlatformApp());
+
+class Podcast {
+  final String title;
+  final String description;
+
+  Podcast({required this.title, required this.description});
+}
+
+class Interview {
+  final String guest;
+  final String topic;
+
+  Interview({required this.guest, required this.topic});
+}
+
+class PodcastPlatformApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Podcast Platform',
+      theme: ThemeData(
+        primarySwatch: Colors.deepPurple,
+      ),
+      home: HomeScreen(),
+      debugShowCheckedModeBanner: false,
+    );
+  }
+}
+
+class HomeScreen extends StatefulWidget {
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
+  final List<Podcast> _podcasts = [];
+  final List<Interview> _interviews = [];
+
+  final TextEditingController _podcastTitleCtrl = TextEditingController();
+  final TextEditingController _podcastDescCtrl = TextEditingController();
+
+  final TextEditingController _interviewGuestCtrl = TextEditingController();
+  final TextEditingController _interviewTopicCtrl = TextEditingController();
+
+  void _addPodcast() {
+    if (_podcastTitleCtrl.text.isNotEmpty && _podcastDescCtrl.text.isNotEmpty) {
+      setState(() {
+        _podcasts.add(Podcast(
+          title: _podcastTitleCtrl.text,
+          description: _podcastDescCtrl.text,
+        ));
+        _podcastTitleCtrl.clear();
+        _podcastDescCtrl.clear();
+      });
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _showAddPodcastDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Add Podcast'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _podcastTitleCtrl,
+              decoration: InputDecoration(labelText: 'Title'),
+            ),
+            TextField(
+              controller: _podcastDescCtrl,
+              decoration: InputDecoration(labelText: 'Description'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              _podcastTitleCtrl.clear();
+              _podcastDescCtrl.clear();
+              Navigator.of(context).pop();
+            },
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: _addPodcast,
+            child: Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _addInterview() {
+    if (_interviewGuestCtrl.text.isNotEmpty && _interviewTopicCtrl.text.isNotEmpty) {
+      setState(() {
+        _interviews.add(Interview(
+          guest: _interviewGuestCtrl.text,
+          topic: _interviewTopicCtrl.text,
+        ));
+        _interviewGuestCtrl.clear();
+        _interviewTopicCtrl.clear();
+      });
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _showAddInterviewDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Add Interview'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _interviewGuestCtrl,
+              decoration: InputDecoration(labelText: 'Guest Name'),
+            ),
+            TextField(
+              controller: _interviewTopicCtrl,
+              decoration: InputDecoration(labelText: 'Topic'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              _interviewGuestCtrl.clear();
+              _interviewTopicCtrl.clear();
+              Navigator.of(context).pop();
+            },
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: _addInterview,
+            child: Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPodcastsTab() {
+    return Scaffold(
+      body: _podcasts.isEmpty
+          ? Center(child: Text('No podcasts yet. Tap "+" to add one!'))
+          : ListView.builder(
+              itemCount: _podcasts.length,
+              itemBuilder: (context, idx) {
+                final p = _podcasts[idx];
+                return ListTile(
+                  leading: Icon(Icons.mic),
+                  title: Text(p.title),
+                  subtitle: Text(p.description),
+                );
+              },
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showAddPodcastDialog,
+        child: Icon(Icons.add),
+        tooltip: 'Add Podcast',
+      ),
+    );
+  }
+
+  Widget _buildInterviewsTab() {
+    return Scaffold(
+      body: _interviews.isEmpty
+          ? Center(child: Text('No interviews yet. Tap "+" to add one!'))
+          : ListView.builder(
+              itemCount: _interviews.length,
+              itemBuilder: (context, idx) {
+                final i = _interviews[idx];
+                return ListTile(
+                  leading: Icon(Icons.people),
+                  title: Text(i.guest),
+                  subtitle: Text(i.topic),
+                );
+              },
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showAddInterviewDialog,
+        child: Icon(Icons.add),
+        tooltip: 'Add Interview',
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = [
+      _buildPodcastsTab(),
+      _buildInterviewsTab(),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Podcast & Interview Platform'),
+      ),
+      body: tabs[_selectedIndex].body,
+      floatingActionButton: tabs[_selectedIndex].floatingActionButton,
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: (idx) => setState(() => _selectedIndex = idx),
+        items: [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.mic),
+            label: 'Podcasts',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.people),
+            label: 'Interviews',
+          ),
+        ],
+      ),
+    );
+  }
+}
